@@ -5,7 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "build": "node -e \"const fs=require('fs'),p=require('path'); fs.mkdirSync('public/vendor/three',{recursive:true}); ['three.module.js','three.core.js'].forEach(f=>fs.copyFileSync(p.join('node_modules/three/build',f), p.join('public/vendor/three',f)));\""
+    "build": "node -e \"const fs=require('fs'),p=require('path'); if(fs.existsSync('node_modules/three/build')){fs.mkdirSync('public/vendor/three',{recursive:true}); ['three.module.js','three.core.js'].forEach(f=>fs.copyFileSync(p.join('node_modules/three/build',f), p.join('public/vendor/three',f)));}\""
   },
   "keywords": ["3d-game", "language-learning", "coding-game", "threejs", "ai-tutor"],
   "license": "MIT",
