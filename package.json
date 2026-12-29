@@ -1,0 +1,16 @@
+{
+  "name": "lingocode-3d",
+  "version": "1.0.0",
+  "description": "LingoCode 3D — Learn Multiple Languages & Coding in an Interactive 3D Adventure World with AI Tutor, Coins, Score & Certificate",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build": "node -e \"const fs=require('fs'),p=require('path'); fs.mkdirSync('public/vendor/three',{recursive:true}); ['three.module.js','three.core.js'].forEach(f=>fs.copyFileSync(p.join('node_modules/three/build',f), p.join('public/vendor/three',f)));\""
+  },
+  "keywords": ["3d-game", "language-learning", "coding-game", "threejs", "ai-tutor"],
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "three": "^0.170.0"
+  }
+}

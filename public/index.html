@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LingoCode 3D — Learn Languages &amp; Coding with AI</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Fullscreen 3D Canvas -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container"></div>
+
+  <!-- START / SETUP OVERLAY (floats over live orbiting 3D sunlit island!) -->
+  <div id="start-screen" class="overlay-screen">
+    <div class="start-card glass-card">
+      <div class="brand-pill">✨ 3D INTERACTIVE LEARNING ADVENTURE</div>
+      <h1 class="hero-title">Lingo<span>Code</span> 3D</h1>
+      <p class="hero-sub">Explore a sunlit 3D world • Master <strong>Languages + Coding</strong> • Ask <strong>ARIA AI</strong> anytime • Earn <strong>Coins, Score &amp; Certificate!</strong></p>
+
+      <div class="setup-row">
+        <label class="field-label" for="player-name-input">Your Name (for Certificate)</label>
+        <input id="player-name-input" class="text-input" type="text" placeholder="Enter your name (e.g. Aarav Patel)" maxlength="32" />
+      </div>
+
+      <div class="setup-row">
+        <label class="field-label">1. Language You Already Know (Meanings &amp; AI Chat)</label>
+        <select id="native-lang-select" class="text-input"></select>
+      </div>
+
+      <div class="setup-row">
+        <label class="field-label">2. What Do You Want to Learn First?</label>
+        <div id="academy-picker" class="code-picker-row">
+          <button class="academy-btn active" data-academy="language">
+            <span class="acad-icon">🌍</span>
+            <div>
+              <strong>Language Academy</strong>
+              <small>Complete 20-Level path (Beginner → Fluent Speaker)</small>
+            </div>
+          </button>
+          <button class="academy-btn" data-academy="coding">
+            <span class="acad-icon">💻</span>
+            <div>
+              <strong>Coding &amp; AI Academy</strong>
+              <small>JS, Python, HTML, CSS, Java, C++, SQL &amp; AI/ML</small>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <div class="setup-row" id="start-lang-row">
+        <label class="field-label">3. Choose Language to Master (From Beginner)</label>
+        <div id="lang-picker" class="picker-grid"></div>
+      </div>
+
+      <div class="setup-row hidden" id="start-code-row">
+        <label class="field-label">3. Choose Coding or AI Track to Master</label>
+        <div id="code-picker" class="tech-picker-grid"></div>
+      </div>
+
+      <button id="start-game-btn" class="primary-btn pulse-btn">
+        🚀 Start 3D Adventure
+      </button>
+    </div>
+  </div>
+
+  <!-- IN-GAME HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-left">
+        <div class="hud-pill profile-pill" id="btn-open-settings" title="Switch language or coding track">
+          <span id="hud-lang-flag">🇬🇧</span>
+          <span id="hud-player-name">Explorer</span>
+          <span class="divider">•</span>
+          <span id="hud-track-badge" class="mini-tag">JS</span>
+        </div>
+        <div class="hud-pill stat-pill coins-pill">
+          <span class="coin-dot">🪙</span>
+          <span id="hud-coins">0</span>
+        </div>
+        <div class="hud-pill stat-pill score-pill">
+          <span>⭐</span>
+          <span id="hud-score">0</span>
+          <small>PTS</small>
+        </div>
+        <div class="hud-pill stat-pill progress-pill">
+          <span>🎯</span>
+          <span id="hud-progress">0/12</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button class="hud-btn" id="btn-levels">🗺️ Levels</button>
+        <button class="hud-btn" id="btn-shop">🛍️ Shop</button>
+        <button class="hud-btn gold-btn" id="btn-certificate">🏆 Certificate</button>
+        <button class="hud-btn icon-only" id="btn-sound" title="Toggle Sound">🔊</button>
+        <button class="hud-btn ai-btn" id="btn-toggle-ai">🤖 Ask AI</button>
+      </div>
+    </div>
+
+    <!-- Bottom Controls Hint -->
+    <div class="hud-controls">
+      <span><kbd>WASD</kbd> Move</span>
+      <span><kbd>Space</kbd> Jump</span>
+      <span><kbd>Drag</kbd> Camera</span>
+      <span><kbd>E</kbd> / Click Interact</span>
+      <span><kbd>H</kbd> AI Tutor</span>
+    </div>
+
+    <!-- Nearby Prompt Pill -->
+    <button id="interact-prompt" class="interact-prompt hidden">Press E to Open</button>
+  </div>
+
+  <!-- QUICK TRAVEL / LEVELS DRAWER -->
+  <div id="levels-modal" class="modal hidden">
+    <div class="modal-card glass-card wide">
+      <div class="modal-head">
+        <div>
+          <span class="badge-chip">SKY ISLAND MAP</span>
+          <h2>Choose a Level</h2>
+        </div>
+        <button class="close-btn" data-close="levels-modal">✕</button>
+      </div>
+      <div id="levels-grid" class="levels-grid"></div>
+    </div>
+  </div>
+
+  <!-- CHALLENGE MODAL (Levels 1, 2, 3, 4, 6) -->
+  <div id="challenge-modal" class="modal hidden">
+    <div class="modal-card glass-card wide challenge-card">
+      <div class="modal-head">
+        <div>
+          <span id="ch-badge" class="badge-chip">LEVEL 1</span>
+          <h2 id="ch-title">Challenge Title</h2>
+          <p id="ch-step" class="muted">Step 1 of 3</p>
+        </div>
+        <div class="head-actions">
+          <button class="mini-ai-btn" id="ch-ask-ai">🤖 Stuck? Ask AI</button>
+          <button class="close-btn" id="ch-close-btn">✕</button>
+        </div>
+      </div>
+      <div id="ch-progress-bar" class="progress-track"><div id="ch-progress-fill" class="progress-fill"></div></div>
+      <div id="ch-body" class="ch-body"></div>
+    </div>
+  </div>
+
+  <!-- ROBOT 3D ARENA SIDE PANEL (Level 5 — leaves 3D robot grid visible!) -->
+  <div id="robot-panel" class="robot-panel glass-card hidden">
+    <div class="modal-head">
+      <div>
+        <span class="badge-chip cyan">LEVEL 5 • LIVE 3D LOOPS</span>
+        <h3>🤖 Robot Loop Arena</h3>
+      </div>
+      <button class="close-btn" id="robot-close-btn">✕</button>
+    </div>
+    <p class="robot-desc">
+      Use a <strong>Loop</strong> (repeat count!) to guide the 3D robot to collect <strong>all 6 golden stars</strong> while avoiding red blocks!
+    </p>
+
+    <div class="robot-builder">
+      <div class="robot-add-row">
+        <select id="robot-cmd-select" class="text-input compact">
+          <option value="MOVE">MOVE Forward</option>
+          <option value="RIGHT">TURN Right</option>
+          <option value="LEFT">TURN Left</option>
+        </select>
+        <label class="repeat-label">Repeat ×
+          <input id="robot-repeat-input" type="number" min="1" max="5" value="3" class="num-input" />
+        </label>
+        <button id="robot-add-btn" class="secondary-btn">+ Add</button>
+      </div>
+
+      <div id="robot-program-list" class="program-list"></div>
+
+      <div class="code-preview-box">
+        <small id="robot-code-label">Generated Loop Code:</small>
+        <pre id="robot-code-preview"></pre>
+      </div>
+
+      <div id="robot-status" class="feedback-box hidden"></div>
+
+      <div class="robot-actions">
+        <button id="robot-run-btn" class="primary-btn small">▶ Run 3D Robot</button>
+        <button id="robot-reset-btn" class="secondary-btn">↺ Clear</button>
+        <button id="robot-hint-btn" class="ghost-btn">💡 Hint</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D WORLD VOCABULARY DISCOVERY POPUP -->
+  <div id="vocab-popup" class="vocab-popup glass-card hidden">
+    <button class="close-btn small-x" data-close="vocab-popup">✕</button>
+    <div class="vocab-tag">🌍 3D WORD DISCOVERY</div>
+    <div class="vocab-word-row">
+      <h3 id="vp-word">Hello</h3>
+      <button id="vp-speak" class="speak-btn" title="Listen pronunciation">🔊</button>
+    </div>
+    <p id="vp-phonetic" class="phonetic">he-LOH</p>
+    <p id="vp-meaning" class="meaning">Namaste</p>
+    <p id="vp-example" class="example">"Hello, my friend!"</p>
+    <div class="vp-audio-bar">
+      <button id="vp-speak-en" class="mini-audio-btn">🔊 English</button>
+      <button id="vp-speak-native" class="mini-audio-btn">🔊 Native</button>
+    </div>
+    <div class="vp-compare-row">
+      <select id="vp-compare-select" class="text-input compact"></select>
+      <button id="vp-compare-speak" class="mini-audio-btn">🔊</button>
+    </div>
+    <div id="vp-compare-text" class="vp-compare-text"></div>
+    <div id="vp-bonus" class="bonus-pill">+15 Bonus Coins!</div>
+  </div>
+
+  <!-- LEVEL COMPLETE POPUP (Coins + Score + Stars + Confetti!) -->
+  <div id="level-complete-modal" class="modal hidden">
+    <div class="modal-card glass-card reward-card">
+      <div class="reward-burst">🎉</div>
+      <span class="badge-chip gold">LEVEL COMPLETE!</span>
+      <h2 id="lc-title">Awesome Job!</h2>
+      <div id="lc-stars" class="stars-row">⭐⭐⭐</div>
+      <div class="reward-stats">
+        <div class="reward-box">
+          <span>🪙</span>
+          <strong id="lc-coins">+120</strong>
+          <small>Coins Earned</small>
+        </div>
+        <div class="reward-box">
+          <span>⭐</span>
+          <strong id="lc-score">+300</strong>
+          <small>Score Earned</small>
+        </div>
+      </div>
+      <p id="lc-summary" class="muted">You mastered new words and skills!</p>
+      <div class="reward-actions">
+        <button id="lc-next-btn" class="primary-btn">Next Level →</button>
+        <button id="lc-shop-btn" class="secondary-btn">🛍️ Spend Coins</button>
+        <button id="lc-cert-btn" class="gold-solid-btn hidden">🏆 Claim Certificate!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHOP MODAL -->
+  <div id="shop-modal" class="modal hidden">
+    <div class="modal-card glass-card wide">
+      <div class="modal-head">
+        <div>
+          <span class="badge-chip gold">3D COSMETIC SHOP</span>
+          <h2>Customize Your Explorer</h2>
+        </div>
+        <div class="head-actions">
+          <div class="hud-pill stat-pill coins-pill"><span>🪙</span> <span id="shop-coins">0</span></div>
+          <button class="close-btn" data-close="shop-modal">✕</button>
+        </div>
+      </div>
+      <div id="shop-grid" class="shop-grid"></div>
+    </div>
+  </div>
+
+  <!-- CERTIFICATE MODAL -->
+  <div id="certificate-modal" class="modal hidden">
+    <div class="modal-card glass-card cert-modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="badge-chip gold">OFFICIAL ACHIEVEMENT</span>
+          <h2 id="cert-heading">Your Completion Certificate</h2>
+        </div>
+        <button class="close-btn" data-close="certificate-modal">✕</button>
+      </div>
+
+      <div id="cert-lock-banner" class="cert-lock-banner hidden">
+        <span>🔒 Complete all <strong>12 Levels</strong> to unlock your verified certificate!</span>
+        <span id="cert-progress-label">0 / 12 Done</span>
+      </div>
+
+      <div class="cert-controls">
+        <input id="cert-name-input" class="text-input compact" type="text" placeholder="Your Full Name" maxlength="32" />
+        <button id="cert-download-btn" class="primary-btn small">⬇️ Download PNG</button>
+        <button id="cert-print-btn" class="secondary-btn">🖨️ Print / PDF</button>
+      </div>
+
+      <div class="cert-canvas-wrap">
+        <canvas id="certificate-canvas"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS / SWITCH LANGUAGE & OPTIONAL AI KEY MODAL -->
+  <div id="settings-modal" class="modal hidden">
+    <div class="modal-card glass-card">
+      <div class="modal-head">
+        <div>
+          <span class="badge-chip">SETTINGS</span>
+          <h2>Language, Coding &amp; AI Key</h2>
+        </div>
+        <button class="close-btn" data-close="settings-modal">✕</button>
+      </div>
+
+      <div class="setup-row">
+        <label class="field-label">Course / Subject (Shows ONLY this track's levels)</label>
+        <select id="settings-academy" class="text-input">
+          <option value="language">Language Academy</option>
+          <option value="coding">Coding Academy</option>
+        </select>
+      </div>
+      <div class="setup-row" id="settings-native-row">
+        <label class="field-label">Language You Already Know (Support &amp; AI)</label>
+        <select id="settings-native-lang" class="text-input"></select>
+      </div>
+      <div class="setup-row" id="settings-lang-row">
+        <label class="field-label">Learning Language</label>
+        <select id="settings-lang" class="text-input"></select>
+      </div>
+      <div class="setup-row" id="settings-track-row">
+        <label class="field-label">Coding / AI Track</label>
+        <select id="settings-track" class="text-input"></select>
+      </div>
+      <div class="setup-row">
+        <label class="field-label">Optional Live AI API Key (stored only in your browser)</label>
+        <select id="settings-ai-provider" class="text-input" style="margin-bottom:8px">
+          <option value="gemini">Google Gemini (gemini-2.0-flash)</option>
+          <option value="openai">OpenAI (gpt-4o-mini)</option>
+        </select>
+        <input id="settings-ai-key" class="text-input" type="password" placeholder="Leave blank to use built-in smart offline AI Tutor" />
+      </div>
+      <div class="reward-actions">
+        <button id="settings-save-btn" class="primary-btn small">Save Changes</button>
+        <button id="settings-reset-btn" class="ghost-btn danger">Reset Progress</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE-OUT ARIA AI TUTOR DRAWER -->
+  <aside id="ai-drawer" class="ai-drawer glass-card hidden">
+    <div class="ai-head">
+      <div class="ai-avatar">🤖</div>
+      <div>
+        <strong>ARIA AI Tutor</strong>
+        <small id="ai-mode-badge">Smart Tutor • Ready</small>
+      </div>
+      <button class="close-btn" id="ai-close-btn">✕</button>
+    </div>
+
+    <div class="ai-quick-chips">
+      <button class="chip" data-q="Hint do, samajh nahi aa raha">💡 Hint</button>
+      <button class="chip" data-q="Answer aur kyu explain karo">🧠 Why / Answer</button>
+      <button class="chip" data-q="Loop kya hota hai?">🔁 Loops</button>
+      <button class="chip" data-q="Water ka matlab kya hai?">🌍 Word</button>
+    </div>
+
+    <div id="ai-messages" class="ai-messages"></div>
+
+    <form id="ai-form" class="ai-form">
+      <input id="ai-input" type="text" placeholder="Ask anything (e.g. kya karein, loop kya hai?)..." autocomplete="off" />
+      <button type="submit" class="send-btn">➤</button>
+    </form>
+  </aside>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
