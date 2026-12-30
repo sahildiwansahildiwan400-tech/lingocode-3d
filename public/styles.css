@@ -34,6 +34,9 @@ html, body {
   height: 100%;
   display: block;
   cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 #game-canvas:active { cursor: grabbing; }
 
@@ -973,9 +976,34 @@ html, body {
 .reward-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
 
 /* ===== SHOP GRID ===== */
+.shop-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+.shop-tab {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #cbd5e1;
+  background: #fff;
+  color: #334155;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.shop-tab:hover { transform: translateY(-1px); border-color: #2563eb; }
+.shop-tab.active {
+  background: linear-gradient(135deg, #2563eb, #06b6d4);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 5px 14px rgba(37, 99, 235, 0.28);
+}
+
 .shop-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
   gap: 12px;
 }
 .shop-card {
@@ -988,9 +1016,33 @@ html, body {
   flex-direction: column;
   align-items: center;
   gap: 6px;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+  animation: shopPop 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.shop-card.equipped { border-color: #16a34a; background: #f0fdf4; }
-.shop-card .shop-icon { font-size: 34px; }
+.shop-card:hover {
+  transform: translateY(-5px) scale(1.02);
+  border-color: #93c5fd;
+  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.12);
+}
+@keyframes shopPop {
+  from { opacity: 0; transform: translateY(10px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.shop-card.equipped {
+  border-color: #16a34a;
+  background: linear-gradient(150deg, #f0fdf4, #ffffff);
+  box-shadow: 0 8px 20px rgba(22, 163, 74, 0.15);
+}
+.shop-card .shop-icon {
+  font-size: 38px;
+  display: inline-block;
+  animation: iconFloat 2.8s ease-in-out infinite;
+  filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.15));
+}
+@keyframes iconFloat {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-6px) rotate(2deg); }
+}
 .shop-card h4 { font-size: 14.5px; }
 .shop-card small { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
 .shop-card button { margin-top: auto; width: 100%; }
@@ -1173,6 +1225,125 @@ html, body {
   .hero-title { font-size: 36px; }
   .start-card { padding: 22px 18px; }
   .hud-controls { display: none; }
+}
+
+.install-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 11px 16px;
+  border-radius: 13px;
+  border: 2px solid #0ea5e9;
+  background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+  color: #0c4a6e;
+  font-size: 14.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.16s ease;
+}
+.install-btn:hover { transform: translateY(-1px); }
+
+/* Mobile Virtual Touch Joystick & Action Buttons */
+.mobile-controls {
+  display: none;
+  position: fixed;
+  inset: auto 0 max(16px, env(safe-area-inset-bottom)) 0;
+  z-index: 19;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left));
+  pointer-events: none;
+}
+.joystick-zone {
+  width: 128px;
+  height: 128px;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  pointer-events: auto;
+}
+.joystick-base {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.36);
+  border: 2.5px solid rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(8px);
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.joystick-knob {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffffff, #bae6fd);
+  border: 2px solid #0284c7;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.35);
+  transform: translate(0, 0);
+  transition: transform 0.04s linear;
+}
+.mobile-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  pointer-events: auto;
+}
+.touch-btn {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.72);
+  font-size: 24px;
+  font-weight: 900;
+  color: #fff;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.32);
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.touch-btn.jump {
+  background: linear-gradient(135deg, #2563eb, #06b6d4);
+}
+.touch-btn.interact {
+  background: linear-gradient(135deg, #f59e0b, #eab308);
+  color: #422006;
+  width: 54px;
+  height: 54px;
+  font-size: 22px;
+  align-self: flex-end;
+}
+.touch-btn:active { transform: scale(0.92); }
+
+/* Show touch controls automatically on phones/tablets */
+@media (pointer: coarse), (max-width: 900px) {
+  .mobile-controls { display: flex; }
+  .hud-controls { display: none; }
+}
+
+@media (max-width: 720px) {
+  .hud-top {
+    top: max(8px, env(safe-area-inset-top));
+    left: 8px;
+    right: 8px;
+    gap: 6px;
+  }
+  .hud-pill { padding: 5px 9px; font-size: 12px; }
+  .hud-btn { padding: 6px 10px; font-size: 11.5px; }
+  .hud-btn.icon-only { padding: 6px 9px; }
+  .tech-picker-grid { grid-template-columns: repeat(3, 1fr); }
+  .text-input, .code-editor, .ai-form input { font-size: 16px; }
+  .modal { padding: 10px; }
+  .modal-card { padding: 16px; border-radius: 18px; max-height: 92dvh; }
+  .ai-drawer { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; height: 68dvh; }
+  .robot-panel { top: auto; bottom: 8px; left: 8px; right: 8px; width: auto; max-height: 50dvh; }
+  .interact-prompt { bottom: 152px; font-size: 13px; padding: 9px 16px; }
+}
+
+@media (max-width: 480px) {
+  .tech-picker-grid { grid-template-columns: repeat(2, 1fr); }
+  .picker-grid { grid-template-columns: repeat(2, 1fr); }
+  .hero-title { font-size: 32px; }
+  .start-card { padding: 16px 14px; }
+  .vocab-showcase h3 { font-size: 24px; }
 }
 
 @media print {

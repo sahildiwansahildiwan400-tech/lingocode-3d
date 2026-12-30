@@ -8,8 +8,9 @@ export const TECH_TRACKS = {
   css:  { id: 'css',  name: 'CSS',        short: 'CSS',  badge: 'CSS',  color: '#2563eb', textDark: false, desc: 'Colors, layout & design',    certTitle: 'CSS Styling & Design Mastery',     certSub: 'from colors & box model through Flexbox, Grid, animations & responsive UI.' },
   java: { id: 'java', name: 'Java',       short: 'JAVA', badge: 'JV',   color: '#dc2626', textDark: false, desc: 'OOP, apps & backend',        certTitle: 'Java Programming Mastery',         certSub: 'from main() & types through conditions, loops, arrays, methods & classes.' },
   cpp:  { id: 'cpp',  name: 'C++',        short: 'C++',  badge: 'C++',  color: '#4f46e5', textDark: false, desc: 'Fast engines & DSA',         certTitle: 'C++ Programming Mastery',          certSub: 'from cout & variables through loops, arrays, functions & pointers.' },
-  sql:  { id: 'sql',  name: 'SQL',        short: 'SQL',  badge: 'SQL',  color: '#0d9488', textDark: false, desc: 'Databases & queries',        certTitle: 'SQL Database Mastery',             certSub: 'from SELECT & WHERE through INSERT, UPDATE, JOIN & aggregate analytics.' },
-  ai:   { id: 'ai',   name: 'AI & ML',    short: 'AI',   badge: 'AI',   color: '#9333ea', textDark: false, desc: 'Prompting, ML & LLMs',       certTitle: 'AI & Machine Learning Mastery',    certSub: 'from data & prompting through training, neural nets, bias, RAG & AI agents.' }
+  sql:   { id: 'sql',   name: 'SQL',      short: 'SQL',   badge: 'SQL', color: '#0d9488', textDark: false, desc: 'Databases & queries',      certTitle: 'SQL Database Mastery',             certSub: 'from SELECT & WHERE through INSERT, UPDATE, JOIN & aggregate analytics.' },
+  ai:    { id: 'ai',    name: 'AI & ML',  short: 'AI',    badge: 'AI',  color: '#9333ea', textDark: false, desc: 'Prompting, ML & LLMs',     certTitle: 'AI & Machine Learning Mastery',    certSub: 'from data & prompting through training, neural nets, bias, RAG & AI agents.' },
+  unity: { id: 'unity', name: 'Unity 3D', short: 'UNITY', badge: 'U3D', color: '#0f172a', textDark: false, desc: '3D games with C#',         certTitle: 'Unity 3D & C# Game Dev Mastery',   certSub: 'from GameObjects & MonoBehaviour through physics, prefabs, UI & mobile builds.' }
 };
 
 function makeCodeLevels(trackId, defs) {
@@ -241,5 +242,39 @@ export const EXTRA_TECH_LEVELS = {
         { concept: 'AI Agents', rule: 'An AI Agent combines an LLM brain + Tools (search, code, APIs) + Memory + Planning loop to solve multi-step goals!', q: 'What turns a simple chatbot into an AI Agent?', options: ['Giving it tools, memory & step-by-step action planning', 'Making the font bigger', 'Removing its prompt', 'Adding random colors'], correct: 0 },
         { concept: 'Final Check', rule: 'Always keep a Human-in-the-Loop for risky actions (deleting files, payments, sending emails).', q: 'For risky automated actions, the safest AI design is:', options: ['Ask human confirmation before executing', 'Run everything silently forever', 'Skip testing', 'Ignore errors'], correct: 0 }
       ] }
+  ]),
+
+  // Dedicated Unity 3D & C# Game Development Track!
+  unity: makeCodeLevels('unity', [
+    { icon: '🎮', title: 'Print in Unity Console', subtitle: 'Log messages using Debug.Log', buildsOn: 'Beginner Unity 3D & C# start',
+      tasks: [{ title: 'Log Hello Unity', story: 'Use `Debug.Log("Hello Unity");` to print to the Unity Console.', concept: 'Debug.Log', starter: 'void Start() {\n  Debug.Log("___");\n}', hint: 'Replace ___ with `Hello Unity`.', solution: 'void Start() {\n  Debug.Log("Hello Unity");\n}', explain: '`Debug.Log()` is Unity’s Console output helper for testing scripts!',
+        check: c => /Debug\.Log\s*\(\s*"hello unity"\s*\)/i.test(c) ? { ok: true, output: '[Unity Console] Hello Unity', msg: 'First Unity C# script worked!' } : { ok: false, output: 'Expected Debug.Log("Hello Unity");', msg: 'Hint: Debug.Log("Hello Unity");' } }] },
+    { icon: '🧱', title: 'GameObjects & Components', subtitle: 'Build scenes with C# MonoBehaviour', buildsOn: 'Core Unity architecture',
+      tasks: [{ title: 'Inherit MonoBehaviour', story: 'Complete `public class Player : ___` so it can attach to a GameObject.', concept: 'MonoBehaviour', starter: 'public class Player : ___ {\n  public float speed = 5f;\n}', hint: 'Write `MonoBehaviour`.', solution: 'public class Player : MonoBehaviour {\n  public float speed = 5f;\n}', explain: 'Any C# script inheriting `MonoBehaviour` can attach to a 3D GameObject!',
+        check: c => /:\s*MonoBehaviour\b/.test(c) ? { ok: true, output: 'Player attached to GameObject!', msg: 'Component ready!' } : { ok: false, output: 'Need : MonoBehaviour', msg: 'Hint: MonoBehaviour' } }] },
+    { icon: '➡️', title: 'Move Objects (Transform)', subtitle: 'Smooth movement with Vector3', buildsOn: 'Moves L2 GameObjects in 3D',
+      tasks: [{ title: 'Move Forward', story: 'Call `transform.Translate(Vector3.forward);`', concept: 'transform.Translate', starter: 'void Update() {\n  transform.___(Vector3.forward);\n}', hint: 'Write `Translate`.', solution: 'void Update() {\n  transform.Translate(Vector3.forward);\n}', explain: '`transform.Translate` shifts a 3D object along its local axis every frame!',
+        check: c => /transform\.Translate\s*\(/i.test(c) ? { ok: true, output: 'Moving forward along Z!', msg: '3D movement unlocked!' } : { ok: false, output: 'Need transform.Translate(...)', msg: 'Hint: Translate' } }] },
+    { icon: '⏱️', title: 'Smooth FPS (Time.deltaTime)', subtitle: 'Same speed on mobile & PC', buildsOn: 'Fixes frame-rate speed bugs',
+      tasks: [{ title: 'Frame-Independent Motion', story: 'Multiply speed by `Time.deltaTime`.', concept: 'Time.deltaTime', starter: 'float move = speed * Time.___;', hint: 'Write `deltaTime`.', solution: 'float move = speed * Time.deltaTime;', explain: '`Time.deltaTime` keeps movement silky smooth on 30fps phones & 144fps PCs!',
+        check: c => /Time\.deltaTime\b/.test(c) ? { ok: true, output: 'Smooth 30–144 FPS motion!', msg: 'Mobile & PC speed balanced!' } : { ok: false, output: 'Need Time.deltaTime', msg: 'Hint: deltaTime' } }] },
+    { icon: '🪂', title: '3D Physics (Rigidbody)', subtitle: 'Add gravity, force & jumps', buildsOn: 'Realistic jumping & collisions',
+      tasks: [{ title: 'Jump with AddForce', story: 'Call `rb.AddForce(Vector3.up * jumpPower);`.', concept: 'Rigidbody.AddForce', starter: 'rb.___(Vector3.up * jumpPower);', hint: 'Write `AddForce`.', solution: 'rb.AddForce(Vector3.up * jumpPower);', explain: '`Rigidbody` handles gravity, momentum, and realistic jumps!',
+        check: c => /rb\.AddForce\s*\(/i.test(c) ? { ok: true, output: 'Player jumped upward!', msg: 'Physics jump works!' } : { ok: false, output: 'Need rb.AddForce(...)', msg: 'Hint: AddForce' } }] },
+    { icon: '💥', title: 'Collisions & Triggers', subtitle: 'Collect coins with OnTriggerEnter', buildsOn: 'Detects hitting coins & portals',
+      tasks: [{ title: 'Check Coin Tag', story: 'Use `other.CompareTag("Coin")` inside trigger.', concept: 'CompareTag', starter: 'if (other.___("Coin")) {\n  score += 10;\n}', hint: 'Write `CompareTag`.', solution: 'if (other.CompareTag("Coin")) {\n  score += 10;\n}', explain: '`CompareTag("Coin")` checks what object the player touched cleanly & fast!',
+        check: c => /CompareTag\s*\(\s*"Coin"\s*\)/.test(c) ? { ok: true, output: 'Coin collected! +10', msg: 'Collision trigger mastered!' } : { ok: false, output: 'Need CompareTag("Coin")', msg: 'Hint: CompareTag' } }] },
+    { icon: '✨', title: 'Prefabs & Instantiate', subtitle: 'Spawn bullets, coins & enemies', buildsOn: 'Reuses 3D object templates',
+      tasks: [{ title: 'Spawn a Prefab', story: 'Use `Instantiate(coinPrefab);`', concept: 'Instantiate', starter: '___(coinPrefab);', hint: 'Write `Instantiate`.', solution: 'Instantiate(coinPrefab);', explain: 'Prefabs let you design an object once and spawn hundreds at runtime!',
+        check: c => /Instantiate\s*\(\s*coinPrefab/.test(c) ? { ok: true, output: 'Spawned coinPrefab in 3D!', msg: 'Prefab spawning works!' } : { ok: false, output: 'Need Instantiate(coinPrefab)', msg: 'Hint: Instantiate' } }] },
+    { icon: '⏳', title: 'Coroutines (Wait Timers)', subtitle: 'Delay actions cleanly', buildsOn: 'Timed spawns & animations',
+      tasks: [{ title: 'Wait 2 Seconds', story: 'Write `yield return new WaitForSeconds(2f);`.', concept: 'Coroutines', starter: 'yield return new ___(2f);', hint: 'Write `WaitForSeconds`.', solution: 'yield return new WaitForSeconds(2f);', explain: 'Coroutines pause logic for seconds without freezing the whole 3D game!',
+        check: c => /new\s+WaitForSeconds\s*\(\s*2f?\s*\)/.test(c) ? { ok: true, output: 'Paused 2s without lag!', msg: 'Coroutine mastered!' } : { ok: false, output: 'Need WaitForSeconds(2f)', msg: 'Hint: WaitForSeconds' } }] },
+    { icon: '📱', title: 'Mobile Touch Controls', subtitle: 'Handle taps & joysticks', buildsOn: 'Makes Unity games mobile-friendly',
+      tasks: [{ title: 'Check Touch Count', story: 'Use `Input.touchCount > 0` to detect fingers on screen.', concept: 'Mobile Input', starter: 'if (Input.___ > 0) {\n  Jump();\n}', hint: 'Write `touchCount`.', solution: 'if (Input.touchCount > 0) {\n  Jump();\n}', explain: '`Input.touchCount` detects active fingers on Android & iOS screens!',
+        check: c => /Input\.touchCount\s*>\s*0/.test(c) ? { ok: true, output: 'Mobile touch detected!', msg: 'Mobile controls ready!' } : { ok: false, output: 'Need Input.touchCount', msg: 'Hint: touchCount' } }] },
+    { icon: '🏆', title: 'Build & Publish Final Exam', subtitle: 'Load next scene -> Unity Certificate!', buildsOn: 'Complete Unity game loop',
+      tasks: [{ title: 'Load Next Level Scene', story: 'Call `SceneManager.LoadScene("Level2");`.', concept: 'SceneManager', starter: 'SceneManager.___("Level2");', hint: 'Write `LoadScene`.', solution: 'SceneManager.LoadScene("Level2");', explain: '`SceneManager.LoadScene` transitions smoothly to your next 3D level!',
+        check: c => /SceneManager\.LoadScene\s*\(\s*"Level2"\s*\)/.test(c) ? { ok: true, output: 'Loaded Level2 scene!', msg: 'Congratulations! Unity 3D Mastery complete!' } : { ok: false, output: 'Need LoadScene("Level2")', msg: 'Hint: LoadScene' } }] }
   ])
 };

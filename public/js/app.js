@@ -10,6 +10,9 @@ import {
   GRAMMAR_SETS, SPEAKING_DRILLS, FLUENT_SENTENCES, DIALOGUE_SETS, EXTRA_CODING_TASKS
 } from './curriculum.js';
 import { TECH_TRACKS, EXTRA_TECH_LEVELS } from './tech-tracks.js';
+import {
+  EXTRA_LANGUAGE_LEVELS, EXTRA_DIALOGUES, EXTRA_SPEAKING_MASTER, EXTRA_TECH_EXPANSIONS
+} from './extra-levels.js';
 import { sound } from './audio.js';
 import { askARIA } from './ai-tutor.js';
 import { renderCertificate, downloadCertificatePNG } from './certificate.js';
@@ -27,8 +30,8 @@ const defaultState = {
   totalCoinsEarned: 0,
   score: 0,
   progressByTrack: {}, // e.g. { 'lang_en': { completed: ['lang-1'], stars: { 'lang-1': 3 } } }
-  ownedItems: ['hat_none', 'aura_none'],
-  equipped: { hat: 'hat_none', aura: 'aura_none', cape: false },
+  ownedItems: ['hat_none', 'back_none', 'aura_none', 'suit_blue', 'pet_none'],
+  equipped: { hat: 'hat_none', back: 'back_none', aura: 'aura_none', suit: 'suit_blue', pet: 'pet_none' },
   discoveredVocab: [],
   certId: 'LC3D-' + Math.random().toString(36).slice(2, 8).toUpperCase()
 };
@@ -65,8 +68,12 @@ function getTrackMeta() {
 }
 
 function getTrackLevels() {
-  if (state.activeAcademy === 'language') return LANGUAGE_TRACK_LEVELS;
-  return EXTRA_TECH_LEVELS[state.codingTrack] || CODING_TRACK_LEVELS;
+  if (state.activeAcademy === 'language') {
+    return [...LANGUAGE_TRACK_LEVELS, ...EXTRA_LANGUAGE_LEVELS];
+  }
+  const base = EXTRA_TECH_LEVELS[state.codingTrack] || CODING_TRACK_LEVELS;
+  const extra = EXTRA_TECH_EXPANSIONS[state.codingTrack] || [];
+  return [...base, ...extra];
 }
 
 function getTrackProgress() {
@@ -602,10 +609,12 @@ function startGrammarLevel(lvl) {
   render();
 }
 
-// ===== SPEAKING STUDIO (Levels 9 & 17 — Live Mic + Self-Check!) =====
+// ===== SPEAKING STUDIO (Levels 9, 17 & 27 — Live Mic + Self-Check!) =====
 function startSpeakingLevel(lvl) {
   const lang = LANGUAGES[state.targetLang];
-  const drills = SPEAKING_DRILLS[lvl.set || 'basics'] || SPEAKING_DRILLS.basics;
+  const drills = lvl.set === 'master'
+    ? EXTRA_SPEAKING_MASTER
+    : (SPEAKING_DRILLS[lvl.set || 'basics'] || SPEAKING_DRILLS.basics);
   let step = 0;
 
   const render = () => {
@@ -754,10 +763,11 @@ function startSentenceLevel(lvl) {
   render();
 }
 
-// ===== REAL-LIFE CONVERSATION ROLEPLAY (L10, L13, L15, L18) =====
+// ===== REAL-LIFE CONVERSATION ROLEPLAY (L10, L13, L15, L18, L24, L25, L28) =====
 function startDialogueLevel(lvl) {
   const lang = LANGUAGES[state.targetLang];
-  const setObj = DIALOGUE_SETS[lvl.set || 'cafe'] || DIALOGUE_SETS.cafe;
+  const allDialogues = { ...DIALOGUE_SETS, ...EXTRA_DIALOGUES };
+  const setObj = allDialogues[lvl.set || 'cafe'] || DIALOGUE_SETS.cafe;
   const turns = setObj[state.targetLang] || setObj.en;
   let step = 0;
   let history = [];
@@ -1178,28 +1188,68 @@ function completeLevel(lvl, stars, summary) {
 }
 
 // ===== Shop =====
-function openShop() {
+let activeShopSlot = 'all';
+
+function openShop(slot) {
   sound.click();
+  if (typeof slot === 'string') activeShopSlot = slot;
+  else if (!activeShopSlot) activeShopSlot = 'all';
   $('interact-prompt').classList.add('hidden');
   $('shop-coins').textContent = state.coins;
+
+  // Ensure default free items always owned for older saves
+  ['hat_none', 'back_none', 'aura_none', 'suit_blue', 'pet_none'].forEach(id => {
+    if (!state.ownedItems.includes(id)) state.ownedItems.push(id);
+  });
+  if (!state.equipped.back) state.equipped.back = state.equipped.cape ? 'cape_royal' : 'back_none';
+  if (!state.equipped.suit) state.equipped.suit = 'suit_blue';
+  if (!state.equipped.pet) state.equipped.pet = 'pet_none';
+
+  document.querySelectorAll('.shop-tab').forEach(tab => {
+    tab.classList.toggle('active', tab.dataset.slot === activeShopSlot);
+    tab.onclick = () => openShop(tab.dataset.slot);
+  });
+
   const grid = $('shop-grid');
   grid.innerHTML = '';
-  SHOP_ITEMS.forEach(item => {
+  const visible = activeShopSlot === 'all'
+    ? SHOP_ITEMS
+    : SHOP_ITEMS.filter(it => it.slot === activeShopSlot);
+
+  visible.forEach((item, idx) => {
     const owned = state.ownedItems.includes(item.id);
-    const isEq = (item.slot === 'hat' && state.equipped.hat === item.id) || (item.slot === 'aura' && state.equipped.aura === item.id) || (item.slot === 'cape' && state.equipped.cape);
+    const isEq = state.equipped[item.slot] === item.id;
     const card = document.createElement('div');
     card.className = `shop-card ${isEq ? 'equipped' : ''}`;
-    card.innerHTML = `<div class="shop-icon">${item.icon}</div><h4>${item.name}</h4><small>${item.desc}</small><button class="${isEq ? 'secondary-btn' : owned ? 'primary-btn small' : 'gold-solid-btn'}" style="padding:8px 12px;font-size:13px;">${isEq ? 'Equipped ✓' : owned ? 'Equip' : `🪙 ${item.cost}`}</button>`;
+    card.style.animationDelay = `${Math.min(idx * 0.025, 0.35)}s`;
+    card.innerHTML = `
+      <div class="shop-icon" style="animation-delay:${(idx % 5) * 0.35}s">${item.icon}</div>
+      <h4>${item.name}</h4>
+      <small>${item.desc}</small>
+      <button class="${isEq ? 'secondary-btn' : owned ? 'primary-btn small' : 'gold-solid-btn'}" style="padding:8px 12px;font-size:13px;">
+        ${isEq ? 'Equipped ✓' : owned ? 'Equip' : `🪙 ${item.cost}`}
+      </button>
+    `;
     card.querySelector('button').onclick = () => {
       if (isEq) return;
       if (!owned) {
         if (state.coins < item.cost) { sound.wrong(); showToast('Not enough coins yet!'); return; }
-        state.coins -= item.cost; state.ownedItems.push(item.id); sound.coin();
-      } else sound.click();
-      if (item.slot === 'hat') state.equipped.hat = item.id;
-      else if (item.slot === 'aura') state.equipped.aura = item.id;
-      else if (item.slot === 'cape') state.equipped.cape = true;
-      saveState(); world.setCosmetics(state.equipped); updateHUD(); openShop();
+        state.coins -= item.cost;
+        state.ownedItems.push(item.id);
+        sound.levelUp();
+        world.celebrateConfetti();
+        showToast(`🎉 Unlocked ${item.name}!`);
+      } else {
+        sound.coin();
+        const burstPos = world.playerPos.clone();
+        burstPos.y += 2;
+        world.spawnBurst(burstPos, 0xfacc15, 16);
+      }
+      state.equipped[item.slot] = item.id;
+      saveState();
+      world.setCosmetics(state.equipped);
+      updateHUD();
+      openShop(activeShopSlot);
     };
     grid.appendChild(card);
   });
@@ -1373,7 +1423,7 @@ $('settings-reset-btn').onclick = () => {
 
 // ===== Wire Up Buttons =====
 $('btn-levels').onclick = openLevelsModal;
-$('btn-shop').onclick = openShop;
+$('btn-shop').onclick = () => openShop('all');
 $('btn-certificate').onclick = openCertificateModal;
 $('btn-toggle-ai').onclick = () => toggleAIDrawer();
 $('btn-open-settings').onclick = openSettings;
@@ -1390,3 +1440,86 @@ window.addEventListener('keydown', e => {
 document.querySelectorAll('.modal').forEach(m => {
   m.addEventListener('click', e => { if (e.target === m) { m.classList.add('hidden'); if (m.id === 'challenge-modal') activeChallengeContext = null; } });
 });
+
+// ===== Mobile Virtual Touch Joystick & Buttons =====
+(function initMobileControls() {
+  const zone = $('joystick-zone');
+  const knob = $('joystick-knob');
+  const jumpBtn = $('btn-touch-jump');
+  const interactBtn = $('btn-touch-interact');
+  if (!zone || !knob) return;
+
+  let activeId = null;
+  let origin = { x: 0, y: 0 };
+  const maxR = 38;
+
+  const updateStick = (cx, cy) => {
+    const dx = cx - origin.x;
+    const dy = cy - origin.y;
+    const dist = Math.hypot(dx, dy);
+    const clamped = Math.min(maxR, dist);
+    const ang = Math.atan2(dy, dx);
+    const ox = Math.cos(ang) * clamped;
+    const oy = Math.sin(ang) * clamped;
+    knob.style.transform = `translate(${ox}px, ${oy}px)`;
+    world.setVirtualInput(ox / maxR, -oy / maxR);
+  };
+
+  zone.addEventListener('pointerdown', e => {
+    e.stopPropagation();
+    activeId = e.pointerId;
+    const rect = zone.getBoundingClientRect();
+    origin = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    zone.setPointerCapture(e.pointerId);
+    updateStick(e.clientX, e.clientY);
+  });
+  zone.addEventListener('pointermove', e => {
+    if (e.pointerId !== activeId) return;
+    e.stopPropagation();
+    updateStick(e.clientX, e.clientY);
+  });
+  const endStick = e => {
+    if (e.pointerId !== activeId) return;
+    activeId = null;
+    knob.style.transform = 'translate(0px, 0px)';
+    world.setVirtualInput(0, 0);
+  };
+  zone.addEventListener('pointerup', endStick);
+  zone.addEventListener('pointercancel', endStick);
+
+  if (jumpBtn) jumpBtn.addEventListener('pointerdown', e => { e.stopPropagation(); world.triggerJump(); });
+  if (interactBtn) interactBtn.addEventListener('pointerdown', e => { e.stopPropagation(); world.triggerInteract(); });
+})();
+
+// ===== PWA Service Worker & Install App Prompt =====
+let deferredInstallPrompt = null;
+const triggerInstall = async () => {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const res = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    if (res?.outcome === 'accepted') showToast('🎉 LingoCode 3D App Installed!');
+    return;
+  }
+  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  showToast(
+    isIOS
+      ? '📲 iPhone: Tap Share → "Add to Home Screen"!'
+      : '📲 Browser menu (⋮) → "Install App" / "Add to Home Screen"!'
+  );
+};
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  $('start-install-btn')?.classList.remove('hidden');
+});
+
+$('start-install-btn')?.addEventListener('click', triggerInstall);
+$('btn-install')?.addEventListener('click', triggerInstall);
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}

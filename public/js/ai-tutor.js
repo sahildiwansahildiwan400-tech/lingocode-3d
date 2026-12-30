@@ -79,6 +79,9 @@ export function buildLocalAIReply(userMsg, ctx) {
   }
 
   // 4. Coding concepts
+  if (/unity|monobehaviour|gameobject|rigidbody|prefab|coroutine|deltatime/.test(q)) {
+    return `**Unity 3D & C# Basics 🎮**\n• Scripts inherit \`MonoBehaviour\` and attach to 3D **GameObjects**.\n• Use \`Start()\` for setup and \`Update()\` every frame.\n• Multiply movement by \`Time.deltaTime\` so mobile & PC run at the same smooth speed!\n• Use \`Rigidbody\` for gravity/jumps & \`Instantiate()\` to spawn Prefabs.`;
+  }
   if (/html|heading|div|tag|href|semantic/.test(q)) {
     return `**HTML Basics 🏷️**\nHTML gives structure to every webpage using tags like \`<h1>Title</h1>\`, \`<p>Text</p>\`, \`<a href="...">Link</a>\`, and \`<button>Click</button>\`!`;
   }

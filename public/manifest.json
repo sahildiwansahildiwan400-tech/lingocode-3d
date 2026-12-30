@@ -1,0 +1,32 @@
+{
+  "name": "LingoCode 3D — Languages, Coding, AI & Unity",
+  "short_name": "LingoCode 3D",
+  "description": "Interactive 3D sky-island learning app for Languages, JavaScript, Python, HTML, CSS, Java, C++, SQL, AI/ML & Unity 3D with ARIA AI Tutor, coins, score & certificates.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#0ea5e9",
+  "categories": ["education", "games"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

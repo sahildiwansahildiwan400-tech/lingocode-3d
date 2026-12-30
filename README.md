@@ -15,8 +15,24 @@ An interactive 3D sky-island learning adventure where you can master **6 spoken 
   - **C++** (10 levels)
   - **SQL** (10 levels)
   - **AI & ML** (10 interactive concept levels)
+  - **Unity 3D & C#** (10 levels: `Debug.Log`, `MonoBehaviour`, `Transform`, `Time.deltaTime`, `Rigidbody`, Collisions, Prefabs, Coroutines, Mobile Touch, `SceneManager`)
+- **Mobile-Friendly + Installable App (PWA)**: Responsive touch UI, on-screen virtual joystick, Jump/Interact buttons, offline Service Worker (`sw.js`), `manifest.json`, and app icons (`public/icons/`).
 - **ARIA AI Tutor**: Built-in smart offline tutor (with optional Gemini / OpenAI API key in Settings).
 - **Rewards & Official Certificate**: Earn coins & score, buy 3D hats/auras/capes in the Shop, and download/print your verified PNG/PDF certificate on completion!
+
+## Install as Mobile / Desktop App (PWA)
+Open the live Vercel link in **Chrome (Android / Desktop)** or **Safari (iPhone / iPad)**:
+- Android / Desktop: Tap the **📲 Install App** button (or browser menu → *Install App*).
+- iPhone / iPad: Tap **Share → Add to Home Screen**.
+
+## Optional: Build Native Android APK (Capacitor)
+This repo includes `capacitor.config.json` ready to wrap `public/` into a native Android Studio / APK project:
+```bash
+npm install @capacitor/core @capacitor/cli @capacitor/android
+npx cap add android
+npx cap sync
+npx cap open android
+```
 
 ## Run Locally
 ```bash

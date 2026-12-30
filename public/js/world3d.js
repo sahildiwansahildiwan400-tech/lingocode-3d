@@ -127,6 +127,7 @@ export class World3D {
     this.canvas = canvas;
     this.cb = callbacks;
     this.keys = {};
+    this.virtualInput = { x: 0, z: 0 };
     this.time = 0;
     this.mode = 'title'; // 'title' | 'explore' | 'robot'
     this.camYaw = 0;
@@ -466,6 +467,158 @@ export class World3D {
     this.scene.add(g);
   }
 
+  buildSupercar() {
+    const g = new THREE.Group();
+    const paint = new THREE.MeshStandardMaterial({ color: 0x18181b, metalness: 0.9, roughness: 0.14 });
+    const chrome = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.95, roughness: 0.12 });
+    const glass = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.85, roughness: 0.08, transparent: true, opacity: 0.85 });
+    const rimMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.9, roughness: 0.18 });
+
+    // Lower chassis
+    const body = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.62, 4.7), paint);
+    body.position.y = 0.62;
+    body.castShadow = true;
+    g.add(body);
+
+    // Aerodynamic cabin
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.56, 2.35), glass);
+    cabin.position.set(0, 1.15, -0.2);
+    cabin.castShadow = true;
+    g.add(cabin);
+
+    // Roof cap
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.12, 1.8), paint);
+    roof.position.set(0, 1.44, -0.28);
+    g.add(roof);
+
+    // Rear GT spoiler
+    const spoiler = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.08, 0.36), paint);
+    spoiler.position.set(0, 1.18, -2.18);
+    g.add(spoiler);
+    [-0.65, 0.65].forEach(sx => {
+      const strut = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.28, 0.16), chrome);
+      strut.position.set(sx, 1.02, -2.12);
+      g.add(strut);
+    });
+
+    // Chrome front grille strip + glowing LED headlights + crimson taillights
+    const grille = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.22, 0.06), chrome);
+    grille.position.set(0, 0.55, 2.36);
+    g.add(grille);
+
+    const headMat = new THREE.MeshBasicMaterial({ color: 0xfef9c3 });
+    const tailMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+    [-0.75, 0.75].forEach(x => {
+      const hl = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.08), headMat);
+      hl.position.set(x, 0.72, 2.36);
+      g.add(hl);
+      const tl = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.12, 0.08), tailMat);
+      tl.position.set(x, 0.76, -2.36);
+      g.add(tl);
+    });
+
+    // 4 alloy wheels with gold rims
+    const tireMat = new THREE.MeshStandardMaterial({ color: 0x09090b, roughness: 0.85 });
+    [[-1.08, 1.42], [1.08, 1.42], [-1.08, -1.42], [1.08, -1.42]].forEach(([wx, wz]) => {
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.28, 18), tireMat);
+      wheel.rotation.z = Math.PI / 2;
+      wheel.position.set(wx, 0.38, wz);
+      wheel.castShadow = true;
+      g.add(wheel);
+      const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.3, 12), rimMat);
+      rim.rotation.z = Math.PI / 2;
+      rim.position.set(wx, 0.38, wz);
+      g.add(rim);
+    });
+    return g;
+  }
+
+  buildLuxuryVilla() {
+    const g = new THREE.Group();
+    const whiteWall = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35, metalness: 0.08 });
+    const darkMarble = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.25, metalness: 0.35 });
+    const glassRail = new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.45, roughness: 0.1, metalness: 0.6, side: THREE.DoubleSide });
+    const warmGlow = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+
+    // Ground floor luxury hall
+    const lower = new THREE.Mesh(new THREE.BoxGeometry(6.8, 2.9, 4.4), whiteWall);
+    lower.position.y = 1.45;
+    lower.castShadow = true;
+    lower.receiveShadow = true;
+    g.add(lower);
+
+    // Panoramic dark glass wall
+    const winWall = new THREE.Mesh(new THREE.BoxGeometry(4.8, 2.2, 0.14), darkMarble);
+    winWall.position.set(0, 1.35, 2.22);
+    g.add(winWall);
+
+    // Warm recessed doorway
+    const doorGlow = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.0, 0.18), warmGlow);
+    doorGlow.position.set(0, 1.0, 2.24);
+    g.add(doorGlow);
+
+    // Floating cantilevered 2nd floor terrace + roof
+    const midSlab = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.32, 5.2), whiteWall);
+    midSlab.position.set(0, 3.0, 0.3);
+    midSlab.castShadow = true;
+    g.add(midSlab);
+
+    const upper = new THREE.Mesh(new THREE.BoxGeometry(4.6, 2.4, 3.6), whiteWall);
+    upper.position.set(-0.9, 4.3, -0.2);
+    upper.castShadow = true;
+    g.add(upper);
+
+    const upperGlass = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.8, 0.14), darkMarble);
+    upperGlass.position.set(-0.9, 4.2, 1.62);
+    g.add(upperGlass);
+
+    const topRoof = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.28, 4.4), darkMarble);
+    topRoof.position.set(-0.9, 5.6, -0.1);
+    g.add(topRoof);
+
+    // Glass balcony railing
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.9, 0.08), glassRail);
+    rail.position.set(0, 3.6, 2.82);
+    g.add(rail);
+
+    // Warm gold LED balcony strip
+    const led = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.08, 0.1), warmGlow);
+    led.position.set(0, 3.16, 2.86);
+    g.add(led);
+    return g;
+  }
+
+  buildLuxuryYacht() {
+    const g = new THREE.Group();
+    const hullMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.35, roughness: 0.2 });
+    const teakMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.65 });
+    const darkGlass = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8, roughness: 0.12 });
+
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.6, 13), hullMat);
+    hull.position.y = 0.8;
+    g.add(hull);
+    const bow = new THREE.Mesh(new THREE.ConeGeometry(3.68, 5.0, 4), hullMat);
+    bow.rotation.x = Math.PI / 2;
+    bow.rotation.y = Math.PI / 4;
+    bow.scale.set(1, 1, 0.44);
+    bow.position.set(0, 0.8, 9.0);
+    g.add(bow);
+
+    // Orange teak sun-deck cushion (just like the reference reel!)
+    const cushion = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.35, 3.8), teakMat);
+    cushion.position.set(0, 1.72, 4.0);
+    g.add(cushion);
+
+    // Sleek cabin bridge
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(4.0, 1.9, 5.2), hullMat);
+    cabin.position.set(0, 2.5, -1.6);
+    g.add(cabin);
+    const bridgeWin = new THREE.Mesh(new THREE.BoxGeometry(4.1, 0.8, 3.2), darkGlass);
+    bridgeWin.position.set(0, 2.75, -0.8);
+    g.add(bridgeWin);
+    return g;
+  }
+
   addCrystalCluster(x, z, color = 0x38bdf8) {
     const g = new THREE.Group();
     const mat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.45, roughness: 0.15, metalness: 0.35 });
@@ -552,42 +705,36 @@ export class World3D {
     }
     this.scene.add(this.windmillBlades);
 
-    // Cozy Village House near (11, 21)
-    const house = new THREE.Group();
-    const walls = new THREE.Mesh(
-      new THREE.BoxGeometry(4.4, 2.8, 3.6),
-      new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.85 })
-    );
-    walls.position.y = 1.4;
-    walls.castShadow = true;
-    walls.receiveShadow = true;
-    house.add(walls);
+    // Sparkling Mediterranean Ocean horizon far below the luxury sky resort!
+    const oceanGeo = new THREE.CircleGeometry(140, 48);
+    this.oceanMat = new THREE.MeshStandardMaterial({
+      color: 0x0284c7,
+      emissive: 0x0369a1,
+      emissiveIntensity: 0.28,
+      metalness: 0.72,
+      roughness: 0.14
+    });
+    this.oceanPlane = new THREE.Mesh(oceanGeo, this.oceanMat);
+    this.oceanPlane.rotation.x = -Math.PI / 2;
+    this.oceanPlane.position.y = -11.5;
+    this.scene.add(this.oceanPlane);
 
-    const roof = new THREE.Mesh(
-      new THREE.ConeGeometry(3.6, 2.2, 4),
-      new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.7 })
-    );
-    roof.rotation.y = Math.PI / 4;
-    roof.position.y = 3.8;
-    roof.castShadow = true;
-    house.add(roof);
+    // Luxury White & Orange Teak Yacht cruising gently near the island!
+    this.luxuryYacht = this.buildLuxuryYacht();
+    this.luxuryYacht.position.set(-38, -10.8, 28);
+    this.luxuryYacht.rotation.y = 0.65;
+    this.scene.add(this.luxuryYacht);
 
-    const door = new THREE.Mesh(
-      new THREE.BoxGeometry(1.0, 1.7, 0.14),
-      new THREE.MeshStandardMaterial({ color: 0x7c2d12 })
-    );
-    door.position.set(0, 0.85, 1.82);
-    house.add(door);
+    // Sleek Matte-Black & Chrome 3D Supercar parked by the Marble Plaza!
+    this.supercar = this.buildSupercar();
+    this.supercar.position.set(11.5, 0.12, 12.5);
+    this.supercar.rotation.y = -0.62;
+    this.scene.add(this.supercar);
 
-    const winMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
-    const win1 = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.75, 0.14), winMat);
-    win1.position.set(-1.3, 1.6, 1.82);
-    house.add(win1);
-    const win2 = win1.clone();
-    win2.position.x = 1.3;
-    house.add(win2);
-    house.position.set(11, 0, 21);
-    house.rotation.y = -0.35;
+    // Modern White Glass-Balcony Luxury Villa (replaces old basic box house!)
+    const house = this.buildLuxuryVilla();
+    house.position.set(14, 0, 21);
+    house.rotation.y = -0.45;
     this.scene.add(house);
 
     // Sun Statue Monument near (0, 22)
@@ -668,16 +815,21 @@ export class World3D {
   }
 
   getPortalPosition(idx, total) {
-    // Graceful ascending horseshoe arc leading toward the Golden Temple at (0, -36)
-    const t = total <= 1 ? 0.5 : idx / (total - 1);
-    const angle = Math.PI * 0.92 - t * Math.PI * 0.84;
+    // Final boss/graduation level always crowns the Golden Temple at North!
     if (idx === total - 1) return { x: 0, z: -36 };
+    // Smooth double-ring spiral/arc so even 30 portals sit cleanly on the sky island!
     const side = idx % 2 === 0 ? -1 : 1;
-    const row = Math.floor(idx / 2);
-    const rows = Math.max(1, Math.ceil((total - 1) / 2));
-    const z = 16 - (row / Math.max(1, rows - 1)) * 34;
-    const x = side * (16 - row * 1.4);
-    void angle;
+    const pairIdx = Math.floor(idx / 2);
+    const totalPairs = Math.max(1, Math.ceil((total - 1) / 2));
+    if (total > 20 && pairIdx >= 10) {
+      const innerIdx = pairIdx - 10;
+      const z = 14 - innerIdx * 6.4;
+      const x = side * 9.5;
+      return { x, z };
+    }
+    const maxOuter = Math.min(totalPairs, 10);
+    const z = 17 - (pairIdx / Math.max(1, maxOuter - 1)) * 34;
+    const x = side * (17.5 - (pairIdx / Math.max(1, maxOuter - 1)) * 5.2);
     return { x, z };
   }
 
@@ -962,14 +1114,16 @@ export class World3D {
     this.head.castShadow = true;
     this.player.add(this.head);
 
-    // Eyes (facing +Z locally)
+    // Eyes (facing +Z locally) — animated blinking!
     const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
-    const le = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 0.05), eyeMat);
-    le.position.set(-0.18, 2.18, 0.36);
-    this.player.add(le);
-    const re = le.clone();
-    re.position.x = 0.18;
-    this.player.add(re);
+    this.leftEye = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 0.05), eyeMat);
+    this.leftEye.position.set(-0.18, 2.18, 0.36);
+    this.player.add(this.leftEye);
+    this.rightEye = this.leftEye.clone();
+    this.rightEye.position.x = 0.18;
+    this.player.add(this.rightEye);
+    this.bodyMat = bodyMat;
+    this.packMesh = pack;
 
     // Limbs
     const legGeo = new THREE.BoxGeometry(0.3, 0.78, 0.32);
@@ -990,40 +1144,144 @@ export class World3D {
     this.rightArm.position.x = 0.56;
     this.player.add(this.rightArm);
 
-    // Cosmetic Slots (Hats / Visor / Aura / Cape)
+    // Cosmetic Slots (Hats / Wings / Jetpack / Auras / Pets!)
     this.hatCrown = new THREE.Mesh(
       new THREE.CylinderGeometry(0.42, 0.36, 0.32, 6),
-      new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.85, roughness: 0.2, emissive: 0xd97706, emissiveIntensity: 0.25 })
+      new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.88, roughness: 0.18, emissive: 0xd97706, emissiveIntensity: 0.32 })
     );
-    this.hatCrown.position.y = 2.66;
+    this.hatCrown.position.y = 2.72;
     this.hatCrown.visible = false;
     this.player.add(this.hatCrown);
 
-    this.hatWizard = new THREE.Mesh(
-      new THREE.ConeGeometry(0.56, 0.92, 10),
-      new THREE.MeshStandardMaterial({ color: 0x7c3aed, emissive: 0x4c1d95, emissiveIntensity: 0.25 })
+    this.hatWizard = new THREE.Group();
+    const wizCone = new THREE.Mesh(
+      new THREE.ConeGeometry(0.52, 0.92, 12),
+      new THREE.MeshStandardMaterial({ color: 0x7c3aed, emissive: 0x4c1d95, emissiveIntensity: 0.3 })
     );
-    this.hatWizard.position.y = 2.95;
+    wizCone.position.y = 0.42;
+    this.hatWizard.add(wizCone);
+    const wizBrim = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.68, 0.68, 0.08, 16),
+      new THREE.MeshStandardMaterial({ color: 0x6d28d9 })
+    );
+    this.hatWizard.add(wizBrim);
+    const wizBand = new THREE.Mesh(
+      new THREE.TorusGeometry(0.42, 0.05, 8, 20),
+      new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+    );
+    wizBand.rotation.x = Math.PI / 2;
+    wizBand.position.y = 0.08;
+    this.hatWizard.add(wizBand);
+    this.hatWizard.position.y = 2.55;
     this.hatWizard.visible = false;
     this.player.add(this.hatWizard);
 
     this.hatVisor = new THREE.Mesh(
-      new THREE.BoxGeometry(0.84, 0.2, 0.32),
-      new THREE.MeshBasicMaterial({ color: 0x22d3ee })
+      new THREE.BoxGeometry(0.84, 0.2, 0.34),
+      new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.92 })
     );
     this.hatVisor.position.set(0, 2.2, 0.32);
     this.hatVisor.visible = false;
     this.player.add(this.hatVisor);
 
+    this.hatHalo = new THREE.Mesh(
+      new THREE.TorusGeometry(0.46, 0.055, 10, 28),
+      new THREE.MeshBasicMaterial({ color: 0xfef08a })
+    );
+    this.hatHalo.rotation.x = Math.PI / 2;
+    this.hatHalo.position.y = 2.95;
+    this.hatHalo.visible = false;
+    this.player.add(this.hatHalo);
+
+    this.hatHeadphones = new THREE.Group();
+    const hpBand = new THREE.Mesh(
+      new THREE.TorusGeometry(0.46, 0.06, 8, 20, Math.PI),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3 })
+    );
+    hpBand.position.y = 2.18;
+    this.hatHeadphones.add(hpBand);
+    this.hpCupMat = new THREE.MeshBasicMaterial({ color: 0xec4899 });
+    const cupL = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.14, 14), this.hpCupMat);
+    cupL.rotation.z = Math.PI / 2;
+    cupL.position.set(-0.45, 2.18, 0);
+    this.hatHeadphones.add(cupL);
+    const cupR = cupL.clone();
+    cupR.position.x = 0.45;
+    this.hatHeadphones.add(cupR);
+    this.hatHeadphones.visible = false;
+    this.player.add(this.hatHeadphones);
+
+    this.hatViking = new THREE.Group();
+    const hornMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.35 });
+    const tipMat = new THREE.MeshBasicMaterial({ color: 0xf97316 });
+    [-1, 1].forEach(side => {
+      const h = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.62, 10), hornMat);
+      h.position.set(side * 0.44, 2.66, 0);
+      h.rotation.z = -side * 0.65;
+      this.hatViking.add(h);
+      const t = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), tipMat);
+      t.position.set(side * 0.62, 2.9, 0);
+      this.hatViking.add(t);
+    });
+    this.hatViking.visible = false;
+    this.player.add(this.hatViking);
+
+    // Back Slot: Cape / Angel Wings / Cyber Wings / Turbo Jetpack!
     this.capeMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(0.86, 1.15, 0.08),
-      new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0x9f1239, emissiveIntensity: 0.2, roughness: 0.6 })
+      new THREE.BoxGeometry(0.86, 1.18, 0.08),
+      new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xbe123c, emissiveIntensity: 0.25, roughness: 0.55 })
     );
     this.capeMesh.position.set(0, 1.05, -0.58);
     this.capeMesh.rotation.x = 0.22;
     this.capeMesh.visible = false;
     this.player.add(this.capeMesh);
 
+    const makeWingPair = (color, emissive, opacity = 1) => {
+      const group = new THREE.Group();
+      group.position.set(0, 1.5, -0.45);
+      const mat = new THREE.MeshStandardMaterial({ color, emissive, emissiveIntensity: 0.45, roughness: 0.3, transparent: opacity < 1, opacity, side: THREE.DoubleSide });
+      const leftPivot = new THREE.Group();
+      const rightPivot = new THREE.Group();
+      const wGeo = new THREE.BoxGeometry(1.15, 0.68, 0.08);
+      const wL = new THREE.Mesh(wGeo, mat);
+      wL.position.set(-0.62, 0.16, 0);
+      wL.rotation.z = 0.2;
+      leftPivot.add(wL);
+      const wL2 = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.42, 0.06), mat);
+      wL2.position.set(-1.12, -0.05, 0);
+      leftPivot.add(wL2);
+      const wR = wL.clone();
+      wR.position.x = 0.62;
+      wR.rotation.z = -0.2;
+      rightPivot.add(wR);
+      const wR2 = wL2.clone();
+      wR2.position.x = 1.12;
+      rightPivot.add(wR2);
+      group.add(leftPivot, rightPivot);
+      group.visible = false;
+      this.player.add(group);
+      return { group, leftPivot, rightPivot, mat };
+    };
+    this.angelWings = makeWingPair(0xffffff, 0xfef08a, 0.96);
+    this.cyberWings = makeWingPair(0x22d3ee, 0x06b6d4, 0.72);
+
+    this.jetpackGroup = new THREE.Group();
+    const tankMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.28 });
+    [-0.22, 0.22].forEach(x => {
+      const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.72, 12), tankMat);
+      tank.position.set(x, 1.32, -0.45);
+      this.jetpackGroup.add(tank);
+    });
+    this.flameL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.6, 10), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
+    this.flameL.rotation.x = Math.PI;
+    this.flameL.position.set(-0.22, 0.72, -0.45);
+    this.flameR = this.flameL.clone();
+    this.flameR.position.x = 0.22;
+    this.jetpackGroup.add(this.flameL, this.flameR);
+    this.jetpackGroup.visible = false;
+    this.player.add(this.jetpackGroup);
+
+    // Aura Slots: Double Ring / Galaxy Orbits / Sakura Petals / Lightning!
     this.auraRing = new THREE.Mesh(
       new THREE.TorusGeometry(0.95, 0.06, 8, 32),
       new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
@@ -1033,8 +1291,99 @@ export class World3D {
     this.auraRing.visible = false;
     this.player.add(this.auraRing);
 
+    this.auraOuterRing = new THREE.Mesh(
+      new THREE.TorusGeometry(1.22, 0.04, 8, 32),
+      new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.75 })
+    );
+    this.auraOuterRing.rotation.x = Math.PI / 2;
+    this.auraOuterRing.position.y = 0.22;
+    this.auraOuterRing.visible = false;
+    this.player.add(this.auraOuterRing);
+
+    this.galaxyGroup = new THREE.Group();
+    this.galaxyGroup.position.y = 1.4;
+    [0x38bdf8, 0xfacc15, 0xf472b6].forEach((col, i) => {
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), new THREE.MeshBasicMaterial({ color: col }));
+      const a = (i / 3) * Math.PI * 2;
+      orb.position.set(Math.cos(a) * 1.25, (i - 1) * 0.28, Math.sin(a) * 1.25);
+      this.galaxyGroup.add(orb);
+    });
+    this.galaxyGroup.visible = false;
+    this.player.add(this.galaxyGroup);
+
+    this.sakuraGroup = new THREE.Group();
+    this.sakuraGroup.position.y = 0.45;
+    for (let i = 0; i < 6; i++) {
+      const petal = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.06, 0.16), new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xf472b6 : 0xfbcfe8 }));
+      const a = (i / 6) * Math.PI * 2;
+      petal.position.set(Math.cos(a) * 1.15, (i % 2) * 0.35, Math.sin(a) * 1.15);
+      this.sakuraGroup.add(petal);
+    }
+    this.sakuraGroup.visible = false;
+    this.player.add(this.sakuraGroup);
+
+    // Floating Pet Companion Slot (left side opposite ARIA!)
+    this.petRoot = new THREE.Group();
+    this.scene.add(this.petRoot);
+    this.petStar = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.32, 0),
+      new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xf59e0b, emissiveIntensity: 0.7, metalness: 0.8, roughness: 0.15 })
+    );
+    this.petStar.visible = false;
+    this.petRoot.add(this.petStar);
+
+    this.petCat = new THREE.Group();
+    const catBody = new THREE.Mesh(new THREE.SphereGeometry(0.3, 14, 14), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 }));
+    this.petCat.add(catBody);
+    [-0.18, 0.18].forEach(ex => {
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.22, 6), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
+      ear.position.set(ex, 0.28, 0);
+      this.petCat.add(ear);
+    });
+    this.petCat.visible = false;
+    this.petRoot.add(this.petCat);
+
+    this.petDragon = new THREE.Group();
+    const drBody = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 14), new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xc2410c, emissiveIntensity: 0.45 }));
+    this.petDragon.add(drBody);
+    this.drWingL = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.12, 0.26), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+    this.drWingL.position.set(-0.38, 0.1, 0);
+    this.drWingR = this.drWingL.clone();
+    this.drWingR.position.x = 0.38;
+    this.petDragon.add(this.drWingL, this.drWingR);
+    this.petDragon.visible = false;
+    this.petRoot.add(this.petDragon);
+
     this.player.position.copy(this.playerPos);
     this.scene.add(this.player);
+
+    // Crisp Unity-style soft ground contact shadow disc beneath player!
+    this.contactShadow = new THREE.Mesh(
+      new THREE.CircleGeometry(0.72, 24),
+      new THREE.MeshBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.28, depthWrite: false })
+    );
+    this.contactShadow.rotation.x = -Math.PI / 2;
+    this.contactShadow.position.set(this.playerPos.x, 0.09, this.playerPos.z);
+    this.scene.add(this.contactShadow);
+  }
+
+  setVirtualInput(x, z) {
+    this.virtualInput.x = Math.max(-1, Math.min(1, x));
+    this.virtualInput.z = Math.max(-1, Math.min(1, z));
+  }
+
+  triggerJump() {
+    if (this.mode === 'explore' && this.grounded) {
+      this.playerVelY = 8.4;
+      this.grounded = false;
+      this.cb.onJump && this.cb.onJump();
+    }
+  }
+
+  triggerInteract() {
+    if (this.mode === 'explore' && this.nearbyTarget) {
+      this.cb.onInteract && this.cb.onInteract(this.nearbyTarget);
+    }
   }
 
   initAriaBot() {
@@ -1054,21 +1403,60 @@ export class World3D {
     this.scene.add(this.ariaBot);
   }
 
-  setCosmetics(equipped) {
+  setCosmetics(equipped = {}) {
     this.equipped = { ...equipped };
+    // Hats
     this.hatCrown.visible = equipped.hat === 'hat_crown';
     this.hatWizard.visible = equipped.hat === 'hat_wizard';
     this.hatVisor.visible = equipped.hat === 'hat_visor';
-    this.capeMesh.visible = Boolean(equipped.cape);
-    if (equipped.aura === 'aura_gold') {
-      this.auraRing.visible = true;
+    this.hatHalo.visible = equipped.hat === 'hat_halo';
+    this.hatHeadphones.visible = equipped.hat === 'hat_headphones';
+    this.hatViking.visible = equipped.hat === 'hat_viking';
+
+    // Back slot (backward-compatible with old cape: true save!)
+    const back = equipped.back || (equipped.cape ? 'cape_royal' : 'back_none');
+    this.capeMesh.visible = back === 'cape_royal';
+    this.angelWings.group.visible = back === 'wings_angel';
+    this.cyberWings.group.visible = back === 'wings_cyber';
+    this.jetpackGroup.visible = back === 'jetpack';
+    if (this.packMesh) this.packMesh.visible = back === 'back_none' || back === 'cape_royal';
+
+    // Auras
+    const aura = equipped.aura || 'aura_none';
+    this.auraRing.visible = aura === 'aura_gold' || aura === 'aura_cyber' || aura === 'aura_lightning';
+    this.auraOuterRing.visible = aura === 'aura_gold' || aura === 'aura_lightning';
+    this.galaxyGroup.visible = aura === 'aura_galaxy';
+    this.sakuraGroup.visible = aura === 'aura_sakura';
+    if (aura === 'aura_gold') {
       this.auraRing.material.color.setHex(0xfbbf24);
-    } else if (equipped.aura === 'aura_cyber') {
-      this.auraRing.visible = true;
+      this.auraOuterRing.material.color.setHex(0xfef08a);
+    } else if (aura === 'aura_cyber') {
       this.auraRing.material.color.setHex(0x22d3ee);
-    } else {
-      this.auraRing.visible = false;
+    } else if (aura === 'aura_lightning') {
+      this.auraRing.material.color.setHex(0xa855f7);
+      this.auraOuterRing.material.color.setHex(0x38bdf8);
     }
+
+    // Suit Colors (including Midnight Tuxedo!)
+    const suitColors = {
+      suit_blue: { c: 0x3b82f6, m: 0.15, r: 0.45 },
+      suit_emerald: { c: 0x10b981, m: 0.2, r: 0.4 },
+      suit_crimson: { c: 0xef4444, m: 0.25, r: 0.38 },
+      suit_tux: { c: 0x18181b, m: 0.45, r: 0.26 },
+      suit_gold: { c: 0xfacc15, m: 0.85, r: 0.18 }
+    };
+    const sc = suitColors[equipped.suit] || suitColors.suit_blue;
+    if (this.bodyMat) {
+      this.bodyMat.color.setHex(sc.c);
+      this.bodyMat.metalness = sc.m;
+      this.bodyMat.roughness = sc.r;
+    }
+
+    // Pets
+    const pet = equipped.pet || 'pet_none';
+    this.petStar.visible = pet === 'pet_star';
+    this.petCat.visible = pet === 'pet_cat';
+    this.petDragon.visible = pet === 'pet_dragon';
   }
 
   setVocabVisible(visible) {
@@ -1220,6 +1608,17 @@ export class World3D {
     if (this.waterfall) {
       this.waterfall.material.emissiveIntensity = 0.3 + Math.sin(this.time * 6) * 0.12;
     }
+    if (this.luxuryYacht) {
+      this.luxuryYacht.position.y = -10.8 + Math.sin(this.time * 1.4) * 0.32;
+      this.luxuryYacht.rotation.z = Math.sin(this.time * 1.1) * 0.03;
+      this.luxuryYacht.position.x = -38 + Math.sin(this.time * 0.12) * 8;
+    }
+    if (this.oceanMat) {
+      this.oceanMat.emissiveIntensity = 0.24 + Math.sin(this.time * 1.8) * 0.08;
+    }
+    if (this.supercar) {
+      this.supercar.position.y = 0.12 + Math.sin(this.time * 2.5) * 0.008;
+    }
     this.lanternGlows.forEach((orb, i) => {
       const s = 1 + Math.sin(this.time * 4 + i * 1.3) * 0.12;
       orb.scale.setScalar(s);
@@ -1308,14 +1707,14 @@ export class World3D {
       if (this.keys['KeyQ']) this.camYaw += dt * 1.8;
       if (this.keys['KeyR']) this.camYaw -= dt * 1.8;
 
-      let mx = 0;
-      let mz = 0;
+      let mx = this.virtualInput.x;
+      let mz = this.virtualInput.z;
       if (this.keys['KeyW'] || this.keys['ArrowUp']) mz += 1;
       if (this.keys['KeyS'] || this.keys['ArrowDown']) mz -= 1;
       if (this.keys['KeyA'] || this.keys['ArrowLeft']) mx -= 1;
       if (this.keys['KeyD'] || this.keys['ArrowRight']) mx += 1;
 
-      if (mx !== 0 || mz !== 0) {
+      if (Math.hypot(mx, mz) > 0.08) {
         moving = true;
         const speed = this.keys['ShiftLeft'] || this.keys['ShiftRight'] ? 13.5 : 9.2;
         const fwd = new THREE.Vector3(-Math.sin(this.camYaw), 0, -Math.cos(this.camYaw));
@@ -1354,17 +1753,100 @@ export class World3D {
         }
       }
 
-      // Animate explorer limbs
+      // Realistic explorer breathing, blinking, limbs, flapping wings & rocket flames!
       const swing = moving ? Math.sin(this.time * 12) * 0.62 : 0;
+      const breath = Math.sin(this.time * 2.6) * 0.035;
       this.leftLeg.rotation.x = swing;
       this.rightLeg.rotation.x = -swing;
-      this.leftArm.rotation.x = -swing * 0.85;
-      this.rightArm.rotation.x = swing * 0.85;
-      if (this.auraRing.visible) this.auraRing.rotation.z += dt * 2.2;
-      this.capeMesh.rotation.x = 0.22 + (moving ? 0.35 + Math.sin(this.time * 10) * 0.08 : 0.04);
+      this.leftArm.rotation.x = moving ? -swing * 0.85 : breath * 2.2;
+      this.rightArm.rotation.x = moving ? swing * 0.85 : -breath * 2.2;
+      this.torso.position.y = 1.25 + (moving ? Math.abs(Math.sin(this.time * 12)) * 0.08 : breath);
+      this.head.position.y = 2.15 + (moving ? Math.abs(Math.sin(this.time * 12)) * 0.08 : breath * 1.2);
+
+      // Natural eye blink every ~3.5s
+      const blinkWave = (this.time % 3.6);
+      const eyeScaleY = blinkWave > 3.46 ? 0.12 : 1.0;
+      if (this.leftEye && this.rightEye) {
+        this.leftEye.scale.y = eyeScaleY;
+        this.rightEye.scale.y = eyeScaleY;
+        this.leftEye.position.y = 2.18 + (moving ? Math.abs(Math.sin(this.time * 12)) * 0.08 : breath * 1.2);
+        this.rightEye.position.y = this.leftEye.position.y;
+      }
+
+      // Hat animations
+      if (this.hatCrown.visible) {
+        this.hatCrown.position.y = 2.74 + Math.sin(this.time * 3.2) * 0.06;
+        this.hatCrown.rotation.y += dt * 1.1;
+      }
+      if (this.hatHalo.visible) {
+        this.hatHalo.position.y = 2.98 + Math.sin(this.time * 3.5) * 0.09;
+      }
+      if (this.hatHeadphones.visible && this.hpCupMat) {
+        const hue = (this.time * 0.35) % 1;
+        this.hpCupMat.color.setHSL(hue, 0.9, 0.6);
+      }
+      if (this.hatVisor.visible) {
+        this.hatVisor.material.opacity = 0.72 + Math.sin(this.time * 5) * 0.22;
+      }
+
+      // Realistic wing flapping (faster when running or jumping!)
+      const flapSpeed = !this.grounded ? 15 : moving ? 10 : 3.2;
+      const flapAmp = !this.grounded ? 0.72 : moving ? 0.52 : 0.28;
+      const flap = Math.sin(this.time * flapSpeed) * flapAmp;
+      [this.angelWings, this.cyberWings].forEach(w => {
+        if (!w.group.visible) return;
+        w.leftPivot.rotation.y = 0.2 + flap;
+        w.rightPivot.rotation.y = -0.2 - flap;
+      });
+      if (this.cyberWings.group.visible) {
+        this.cyberWings.mat.emissiveIntensity = 0.45 + Math.sin(this.time * 6) * 0.28;
+      }
+
+      // Turbo Jetpack thruster flames!
+      if (this.jetpackGroup.visible) {
+        const thrust = !this.grounded ? 1.8 : moving ? 1.15 : 0.5;
+        const flicker = thrust + Math.sin(this.time * 42) * 0.28;
+        this.flameL.scale.set(1, flicker, 1);
+        this.flameR.scale.set(1, flicker * 0.96, 1);
+      }
+
+      // Aura animations
+      if (this.auraRing.visible) this.auraRing.rotation.z += dt * 2.4;
+      if (this.auraOuterRing.visible) this.auraOuterRing.rotation.z -= dt * 1.7;
+      if (this.galaxyGroup.visible) this.galaxyGroup.rotation.y += dt * 1.9;
+      if (this.sakuraGroup.visible) {
+        this.sakuraGroup.rotation.y += dt * 1.5;
+        this.sakuraGroup.position.y = 0.45 + Math.sin(this.time * 2.5) * 0.14;
+      }
+      if (this.equipped.aura === 'aura_lightning' && this.auraRing.visible) {
+        this.auraRing.material.color.setHex(Math.sin(this.time * 28) > 0 ? 0xc084fc : 0x38bdf8);
+      }
+
+      // Dynamic billowing cape
+      this.capeMesh.rotation.x = 0.22 + (moving ? 0.38 + Math.sin(this.time * 12) * 0.12 : Math.sin(this.time * 2.2) * 0.05);
+
+      // Pet Companion orbits left side smoothly!
+      if (this.petRoot) {
+        const petGoal = this.playerPos.clone().add(new THREE.Vector3(-1.65, 2.45 + Math.sin(this.time * 3.1) * 0.26, -0.35));
+        this.petRoot.position.lerp(petGoal, Math.min(1, dt * 5));
+        this.petRoot.rotation.y = this.playerYaw;
+        if (this.petStar.visible) this.petStar.rotation.y += dt * 2.8;
+        if (this.petCat.visible) this.petCat.rotation.z = Math.sin(this.time * 3) * 0.12;
+        if (this.petDragon.visible) {
+          const df = Math.sin(this.time * 12) * 0.6;
+          this.drWingL.rotation.z = df;
+          this.drWingR.rotation.z = -df;
+        }
+      }
 
       this.player.position.copy(this.playerPos);
       this.player.rotation.y = this.playerYaw;
+      if (this.contactShadow) {
+        this.contactShadow.position.set(this.playerPos.x, 0.09, this.playerPos.z);
+        const s = Math.max(0.45, 1 - this.playerPos.y * 0.14);
+        this.contactShadow.scale.setScalar(s);
+        this.contactShadow.material.opacity = 0.28 * s;
+      }
 
       // Nearby interaction check
       let best = null;

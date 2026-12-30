@@ -2,8 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LingoCode 3D — Learn Languages &amp; Coding with AI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0ea5e9" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LingoCode 3D" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <title>LingoCode 3D — Languages, Coding, AI &amp; Unity</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -37,14 +44,14 @@
             <span class="acad-icon">🌍</span>
             <div>
               <strong>Language Academy</strong>
-              <small>Complete 20-Level path (Beginner → Fluent Speaker)</small>
+              <small>Complete 30-Level path (Beginner → Native Fluency)</small>
             </div>
           </button>
           <button class="academy-btn" data-academy="coding">
             <span class="acad-icon">💻</span>
             <div>
-              <strong>Coding &amp; AI Academy</strong>
-              <small>JS, Python, HTML, CSS, Java, C++, SQL &amp; AI/ML</small>
+              <strong>Coding, AI &amp; Unity 3D</strong>
+              <small>9 Tracks • 16–20 Levels each (JS, PY, HTML, CSS, Java, C++, SQL, AI, Unity)</small>
             </div>
           </button>
         </div>
@@ -62,6 +69,9 @@
 
       <button id="start-game-btn" class="primary-btn pulse-btn">
         🚀 Start 3D Adventure
+      </button>
+      <button id="start-install-btn" class="install-btn hidden">
+        📲 Install App on Phone / PC
       </button>
     </div>
   </div>
@@ -95,18 +105,32 @@
         <button class="hud-btn" id="btn-levels">🗺️ Levels</button>
         <button class="hud-btn" id="btn-shop">🛍️ Shop</button>
         <button class="hud-btn gold-btn" id="btn-certificate">🏆 Certificate</button>
+        <button class="hud-btn icon-only" id="btn-install" title="Install App">📲</button>
         <button class="hud-btn icon-only" id="btn-sound" title="Toggle Sound">🔊</button>
         <button class="hud-btn ai-btn" id="btn-toggle-ai">🤖 Ask AI</button>
       </div>
     </div>
 
-    <!-- Bottom Controls Hint -->
+    <!-- Bottom Controls Hint (Desktop) -->
     <div class="hud-controls">
       <span><kbd>WASD</kbd> Move</span>
       <span><kbd>Space</kbd> Jump</span>
       <span><kbd>Drag</kbd> Camera</span>
       <span><kbd>E</kbd> / Click Interact</span>
       <span><kbd>H</kbd> AI Tutor</span>
+    </div>
+
+    <!-- Mobile Touch Virtual Joystick & Action Buttons -->
+    <div id="mobile-controls" class="mobile-controls">
+      <div id="joystick-zone" class="joystick-zone" aria-label="Move Joystick">
+        <div class="joystick-base">
+          <div id="joystick-knob" class="joystick-knob"></div>
+        </div>
+      </div>
+      <div class="mobile-actions">
+        <button id="btn-touch-interact" class="touch-btn interact" aria-label="Interact">⚡</button>
+        <button id="btn-touch-jump" class="touch-btn jump" aria-label="Jump">▲</button>
+      </div>
     </div>
 
     <!-- Nearby Prompt Pill -->
@@ -252,6 +276,14 @@
           <div class="hud-pill stat-pill coins-pill"><span>🪙</span> <span id="shop-coins">0</span></div>
           <button class="close-btn" data-close="shop-modal">✕</button>
         </div>
+      </div>
+      <div id="shop-tabs" class="shop-tabs">
+        <button class="shop-tab active" data-slot="all">All (27)</button>
+        <button class="shop-tab" data-slot="hat">👑 Hats</button>
+        <button class="shop-tab" data-slot="back">🪽 Wings &amp; Capes</button>
+        <button class="shop-tab" data-slot="aura">✨ Auras</button>
+        <button class="shop-tab" data-slot="suit">🟦 Suits</button>
+        <button class="shop-tab" data-slot="pet">🐲 Pets</button>
       </div>
       <div id="shop-grid" class="shop-grid"></div>
     </div>

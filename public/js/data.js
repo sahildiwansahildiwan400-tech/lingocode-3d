@@ -656,14 +656,42 @@ export const WORLD_VOCAB_OBJECTS = [
 ];
 
 export const SHOP_ITEMS = [
-  { id: 'hat_none',   slot: 'hat',  name: 'Classic Explorer', cost: 0,   icon: '🧢', desc: 'Your trusty starting explorer look.' },
-  { id: 'hat_crown',  slot: 'hat',  name: 'Golden Crown',     cost: 150, icon: '👑', desc: 'Shine like a royal polyglot coder!' },
-  { id: 'hat_wizard', slot: 'hat',  name: 'Starlight Hat',    cost: 220, icon: '🧙', desc: 'Mystical pointed hat of knowledge.' },
-  { id: 'hat_visor',  slot: 'hat',  name: 'Cyber Visor',      cost: 180, icon: '🕶️', desc: 'Futuristic glowing coder visor.' },
-  { id: 'aura_none',  slot: 'aura', name: 'No Aura',          cost: 0,   icon: '⚪', desc: 'Clean and simple explorer style.' },
-  { id: 'aura_gold',  slot: 'aura', name: 'Sunfire Aura',     cost: 200, icon: '✨', desc: 'Floating golden star ring beneath you.' },
-  { id: 'aura_cyber', slot: 'aura', name: 'Neon Ring Aura',   cost: 260, icon: '💠', desc: 'Spinning holographic cyan energy ring.' },
-  { id: 'cape_royal', slot: 'cape', name: 'Phoenix Cape',     cost: 300, icon: '🦸', desc: 'Heroic glowing cape on your backpack!' }
+  // HATS & HEADGEAR (7)
+  { id: 'hat_none',       slot: 'hat',  name: 'Classic Explorer', cost: 0,   icon: '🧢', color: '#38bdf8', desc: 'Your trusty starting explorer look.' },
+  { id: 'hat_crown',      slot: 'hat',  name: 'Golden Crown',     cost: 150, icon: '👑', color: '#facc15', desc: 'Floating royal crown with golden gleam!' },
+  { id: 'hat_visor',      slot: 'hat',  name: 'Cyber Visor',      cost: 180, icon: '🕶️', color: '#06b6d4', desc: 'Animated pulsing hologram coder visor.' },
+  { id: 'hat_wizard',     slot: 'hat',  name: 'Starlight Hat',    cost: 220, icon: '🧙', color: '#8b5cf6', desc: 'Mystical pointed hat with glowing band.' },
+  { id: 'hat_headphones', slot: 'hat',  name: 'DJ Headphones',    cost: 240, icon: '🎧', color: '#ec4899', desc: 'RGB glowing earcups pulsing to a beat!' },
+  { id: 'hat_halo',       slot: 'hat',  name: 'Angel Halo',       cost: 280, icon: '😇', color: '#fde047', desc: 'Radiant golden ring floating overhead.' },
+  { id: 'hat_viking',     slot: 'hat',  name: 'Dragon Horns',     cost: 360, icon: '🐉', color: '#f97316', desc: 'Fierce curved horns with amber tips.' },
+
+  // WINGS, CAPES & BACKPACKS (5)
+  { id: 'back_none',      slot: 'back', name: 'Classic Pack',     cost: 0,   icon: '🎒', color: '#f97316', desc: 'Your trusty adventure backpack.' },
+  { id: 'cape_royal',     slot: 'back', name: 'Phoenix Cape',     cost: 300, icon: '🦸', color: '#f43f5e', desc: 'Flowing crimson cape that billows when running!' },
+  { id: 'jetpack',        slot: 'back', name: 'Turbo Jetpack',    cost: 450, icon: '🚀', color: '#fb923c', desc: 'Twin thrusters firing live boost flames!' },
+  { id: 'wings_angel',    slot: 'back', name: 'Sky Angel Wings',  cost: 480, icon: '🪽', color: '#f8fafc', desc: 'Realistically flapping feathered wings!' },
+  { id: 'wings_cyber',    slot: 'back', name: 'Holo Cyber Wings', cost: 520, icon: '🦋', color: '#22d3ee', desc: 'Glowing neon wings flapping in 3D!' },
+
+  // AURAS (6)
+  { id: 'aura_none',      slot: 'aura', name: 'No Aura',          cost: 0,   icon: '⚪', color: '#94a3b8', desc: 'Clean and simple explorer style.' },
+  { id: 'aura_gold',      slot: 'aura', name: 'Sunfire Aura',     cost: 200, icon: '✨', color: '#fbbf24', desc: 'Double spinning golden energy rings.' },
+  { id: 'aura_cyber',     slot: 'aura', name: 'Neon Ring Aura',   cost: 260, icon: '💠', color: '#22d3ee', desc: 'Pulsing holographic cyan energy ring.' },
+  { id: 'aura_sakura',    slot: 'aura', name: 'Sakura Blossom',   cost: 320, icon: '🌸', color: '#f472b6', desc: 'Swirling pink cherry petals orbiting you.' },
+  { id: 'aura_galaxy',    slot: 'aura', name: 'Galaxy Orbit',     cost: 380, icon: '🪐', color: '#818cf8', desc: '3 glowing mini-planets orbiting your body!' },
+  { id: 'aura_lightning', slot: 'aura', name: 'Storm Surge',      cost: 420, icon: '⚡', color: '#a855f7', desc: 'Crackling violet-cyan electric aura.' },
+
+  // SUITS / ARMOR COLORS (5)
+  { id: 'suit_blue',      slot: 'suit', name: 'Cobalt Explorer',  cost: 0,   icon: '🟦', color: '#3b82f6', desc: 'Classic sky-academy explorer jacket.' },
+  { id: 'suit_emerald',   slot: 'suit', name: 'Emerald Ranger',   cost: 160, icon: '🟩', color: '#10b981', desc: 'Lush forest-green ranger armor.' },
+  { id: 'suit_crimson',   slot: 'suit', name: 'Crimson Knight',   cost: 200, icon: '🟥', color: '#ef4444', desc: 'Bold scarlet hero armor.' },
+  { id: 'suit_tux',       slot: 'suit', name: 'Midnight Tuxedo',  cost: 350, icon: '🤵', color: '#18181b', desc: 'Sleek luxury black-tie billionaire suit!' },
+  { id: 'suit_gold',      slot: 'suit', name: 'Midas Legend',     cost: 550, icon: '🟨', color: '#eab308', desc: 'Gleaming metallic solid-gold champion suit!' },
+
+  // FLOATING PET COMPANIONS (4)
+  { id: 'pet_none',       slot: 'pet',  name: 'No Pet',           cost: 0,   icon: '🚫', color: '#94a3b8', desc: 'Adventure solo with ARIA AI orb.' },
+  { id: 'pet_star',       slot: 'pet',  name: 'Shooting Star',    cost: 340, icon: '🌟', color: '#facc15', desc: 'Spinning golden crystal star companion!' },
+  { id: 'pet_cat',        slot: 'pet',  name: 'Cyber Kitty',      cost: 380, icon: '🐱', color: '#38bdf8', desc: 'Cute hovering robo-kitty beside you!' },
+  { id: 'pet_dragon',     slot: 'pet',  name: 'Ember Dragon',     cost: 600, icon: '🐲', color: '#f97316', desc: 'Flapping fiery mini-dragon guardian!' }
 ];
 
 // Two Live 3D Robot Grids (Level 6 & Level 11!)
